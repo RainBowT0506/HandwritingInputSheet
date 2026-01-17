@@ -28,7 +28,10 @@ class HandwritingViewModel : ViewModel() {
 
     private var recognitionJob: Job? = null
 
+    private var currentLanguage: String = ""
+
     fun initializeModel(language: String) {
+        currentLanguage = language
         viewModelScope.launch {
             _isModelReady.value = false
             val success = recognitionManager.setModel(language)
@@ -79,7 +82,12 @@ class HandwritingViewModel : ViewModel() {
         val ink = inkBuilder.build()
         if (ink.strokes.isEmpty()) return
         
-        val result = recognitionManager.recognize(ink)
+        var result = recognitionManager.recognize(ink)
+        
+        if (currentLanguage == "ja") {
+            result = JapaneseCharacterValidator.validate(result)
+        }
+
         _recognizedText.value = result
         
         // Clear strokes after recognition found something? 
