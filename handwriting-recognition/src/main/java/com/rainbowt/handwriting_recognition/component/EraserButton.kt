@@ -1,4 +1,4 @@
-package com.rainbowt.handwritinginputsheet.ui.component
+package com.rainbowt.handwriting_recognition.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -16,8 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.rainbowt.handwritinginputsheet.R
-import com.rainbowt.handwritinginputsheet.ui.theme.HandwritingInputSheetTheme
+import com.rainbowt.handwriting_recognition.R
+
 
 @Composable
 fun EraserButton(
@@ -50,14 +49,12 @@ fun EraserButton(
 @Preview(showBackground = true, widthDp = 240, heightDp = 180)
 @Composable
 private fun EraserButtonPreview() {
-    HandwritingInputSheetTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            Box(contentAlignment = Alignment.Center) {
-                EraserButton(
-                    onClick = {},
-                    modifier = Modifier
-                )
-            }
+    Surface(modifier = Modifier.fillMaxSize()) {
+        Box(contentAlignment = Alignment.Center) {
+            EraserButton(
+                onClick = {},
+                modifier = Modifier
+            )
         }
     }
 }

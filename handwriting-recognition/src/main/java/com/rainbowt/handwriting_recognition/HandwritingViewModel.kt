@@ -1,10 +1,10 @@
-package com.rainbowt.handwritinginputsheet.ui.handwriting
+package com.rainbowt.handwriting_recognition
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.mlkit.vision.digitalink.Ink
-import com.rainbowt.handwritinginputsheet.domain.JapaneseCharacterValidator
-import com.rainbowt.handwritinginputsheet.domain.RecognitionManager
+import com.rainbowt.handwriting_recognition.domain.JapaneseCharacterValidator
+import com.rainbowt.handwriting_recognition.domain.RecognitionManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,10 +12,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class HandwritingViewModel : ViewModel() {
+class HandwritingViewModel(
+    private val recognitionDelayMillis: Long = 2000L
+) : ViewModel() {
 
     private val recognitionManager = RecognitionManager()
-    
+
     private var inkBuilder = Ink.builder()
     private var strokeBuilder: Ink.Stroke.Builder? = null
 
@@ -61,20 +63,20 @@ class HandwritingViewModel : ViewModel() {
         val stroke = builder.build()
         inkBuilder.addStroke(stroke)
         strokeBuilder = null
-        
+
         // Update valid strokes for UI drawing
         _strokes.value = _strokes.value + stroke
-        
+
         startRecognitionTimer()
     }
-    
+
     // For real-time drawing feedback on UI, we usually track the "current" stroke in the UI component state 
     // and commit it to ViewModel on up.
 
     private fun startRecognitionTimer() {
         recognitionJob?.cancel()
         recognitionJob = viewModelScope.launch {
-            delay(2000) // 2 seconds debounce
+            delay(recognitionDelayMillis)
             performRecognition()
         }
     }
@@ -83,15 +85,15 @@ class HandwritingViewModel : ViewModel() {
         if (!_isModelReady.value) return
         val ink = inkBuilder.build()
         if (ink.strokes.isEmpty()) return
-        
+
         var result = recognitionManager.recognize(ink)
-        
+
         if (currentLanguage == "ja") {
             result = JapaneseCharacterValidator.validate(result)
         }
 
         _recognizedText.value = result
-        
+
         // Clear strokes after recognition found something? 
         // User request: "automatically recognize ... and fill back".
         // Usually we want to clear to allow writing next char.
@@ -105,7 +107,7 @@ class HandwritingViewModel : ViewModel() {
         _strokes.value = emptyList()
         // We don't clear recognizedText immediately so UI can consume it
     }
-    
+
     fun onTextConsumed() {
         _recognizedText.value = ""
     }

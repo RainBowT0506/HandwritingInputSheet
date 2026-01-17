@@ -1,4 +1,4 @@
-package com.rainbowt.handwritinginputsheet.ui.canvas
+package com.rainbowt.handwriting_recognition.canvas
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
-import com.rainbowt.handwritinginputsheet.ui.handwriting.HandwritingViewModel
+import com.rainbowt.handwriting_recognition.HandwritingViewModel
 
 @Composable
 fun HandwritingCanvas(viewModel: HandwritingViewModel) {

@@ -27,7 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.rainbowt.handwritinginputsheet.ui.handwriting.HandwritingInputSheet
+import com.rainbowt.handwriting_recognition.HandwritingInputSheet
+import com.rainbowt.handwriting_recognition.HandwritingViewModel
 import com.rainbowt.handwritinginputsheet.ui.theme.HandwritingInputSheetTheme
 
 class MainActivity : ComponentActivity() {
@@ -47,12 +48,13 @@ class MainActivity : ComponentActivity() {
 fun MainScreen() {
     var kanjiText by remember { mutableStateOf("") }
     var chineseText by remember { mutableStateOf("") }
-    
+
     var showSheet by remember { mutableStateOf(false) }
     var currentLanguage by remember { mutableStateOf("ja") } // "ja" or "zh-TW"
     var activeField by remember { mutableStateOf<String?>(null) } // "kanji" or "chinese"
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val recognitionViewModel = HandwritingViewModel(1000L)
 
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(
@@ -62,9 +64,9 @@ fun MainScreen() {
                 .fillMaxSize()
         ) {
             Text("Handwriting Input Demo", style = MaterialTheme.typography.titleLarge)
-            
+
             Spacer(modifier = Modifier.height(32.dp))
-            
+
             // Kanji Input Field
             Box(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
@@ -76,7 +78,7 @@ fun MainScreen() {
                     // To capture click efficiently without keyboard popping up immediately, 
                     // we might use a Box over it or readOnly = true + clickable.
                     // User request: "Click ... input field ... opens BottomSheet".
-                    readOnly = true, 
+                    readOnly = true,
                     interactionSource = remember { MutableInteractionSource() }
                         .also { interactionSource ->
                             LaunchedEffect(interactionSource) {
@@ -117,7 +119,7 @@ fun MainScreen() {
                 )
             }
         }
-        
+
         if (showSheet) {
             HandwritingInputSheet(
                 onDismissRequest = { showSheet = false },
@@ -129,7 +131,8 @@ fun MainScreen() {
                     }
                 },
                 languageCode = currentLanguage,
-                sheetState = sheetState
+                sheetState = sheetState,
+                viewModel = recognitionViewModel
             )
         }
     }

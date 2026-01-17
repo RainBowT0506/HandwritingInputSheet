@@ -1,4 +1,4 @@
-package com.rainbowt.handwritinginputsheet.ui.handwriting
+package com.rainbowt.handwriting_recognition
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -6,23 +6,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Backspace
-import androidx.compose.material.icons.filled.Backspace
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -30,22 +19,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.rainbowt.handwritinginputsheet.R
-import com.rainbowt.handwritinginputsheet.ui.canvas.HandwritingCanvas
-import com.rainbowt.handwritinginputsheet.ui.canvas.HandwritingCanvasContent
-import com.rainbowt.handwritinginputsheet.ui.component.EraserButton
+import com.rainbowt.handwriting_recognition.canvas.HandwritingCanvas
+import com.rainbowt.handwriting_recognition.canvas.HandwritingCanvasContent
+import com.rainbowt.handwriting_recognition.component.EraserButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HandwritingInputSheet(
     onDismissRequest: () -> Unit,
     onTextRecognized: (String) -> Unit,
-    languageCode: String, // "ja" or "zh-TW"
+    languageCode: String,
     sheetState: SheetState,
     title: String? = null,
     viewModel: HandwritingViewModel = viewModel()

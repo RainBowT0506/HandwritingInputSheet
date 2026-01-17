@@ -1,4 +1,4 @@
-package com.rainbowt.handwritinginputsheet.domain
+package com.rainbowt.handwriting_recognition.domain
 
 object JapaneseCharacterValidator {
     /**

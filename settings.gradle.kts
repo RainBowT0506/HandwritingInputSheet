@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Handwriting Input Sheet"
 include(":app")
- 
+include(":handwriting-recognition")
