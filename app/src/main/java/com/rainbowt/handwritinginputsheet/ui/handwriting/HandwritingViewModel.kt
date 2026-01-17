@@ -3,6 +3,8 @@ package com.rainbowt.handwritinginputsheet.ui.handwriting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.mlkit.vision.digitalink.Ink
+import com.rainbowt.handwritinginputsheet.domain.JapaneseCharacterValidator
+import com.rainbowt.handwritinginputsheet.domain.RecognitionManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

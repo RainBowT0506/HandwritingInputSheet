@@ -1,42 +1,44 @@
 package com.rainbowt.handwritinginputsheet.ui.handwriting
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Backspace
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.mlkit.vision.digitalink.Ink
+import com.rainbowt.handwritinginputsheet.R
+import com.rainbowt.handwritinginputsheet.ui.canvas.HandwritingCanvas
+import com.rainbowt.handwritinginputsheet.ui.canvas.HandwritingCanvasContent
+import com.rainbowt.handwritinginputsheet.ui.component.EraserButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,6 +47,7 @@ fun HandwritingInputSheet(
     onTextRecognized: (String) -> Unit,
     languageCode: String, // "ja" or "zh-TW"
     sheetState: SheetState,
+    title: String? = null,
     viewModel: HandwritingViewModel = viewModel()
 ) {
     LaunchedEffect(languageCode) {
@@ -68,14 +71,19 @@ fun HandwritingInputSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(top = 8.dp, start = 16.dp, end = 16.dp, bottom = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "Handwriting Input (${if (languageCode == "ja") "Kanji" else "Chinese"})",
-                style = MaterialTheme.typography.titleMedium
-            )
-            
+            if (title != null) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+            } else {
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
             if (!isModelReady) {
                 Spacer(modifier = Modifier.height(20.dp))
                 CircularProgressIndicator()
@@ -83,93 +91,47 @@ fun HandwritingInputSheet(
                 Spacer(modifier = Modifier.height(20.dp))
             } else {
                 HandwritingCanvas(viewModel = viewModel)
-                
-                Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    TextButton(onClick = { viewModel.clearCanvas() }) {
-                        Text("Clear")
-                    }
+                Spacer(modifier = Modifier.height(20.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    EraserButton(
+                        onClick = { viewModel.clearCanvas() }
+                    )
+
                     Spacer(modifier = Modifier.weight(1f))
-                    Button(onClick = onDismissRequest) {
-                        Text("Close")
-                    }
                 }
+
             }
         }
     }
 }
 
+@Preview(showBackground = true, widthDp = 360, heightDp = 420)
 @Composable
-fun HandwritingCanvas(viewModel: HandwritingViewModel) {
-    val strokes by viewModel.strokes.collectAsState()
-    
-    // We maintain a local path for the current stroke being drawn for immediate feedback
-    // The ViewModel strokes are the "committed" ones.
-    // However, to keep it simple, we can just purely rely on ViewModel if latency is low enough, 
-    // OR we can use a local mutable state for the current path.
-    // Let's use a local path for the current drag.
-    
-    val currentPathPoints = remember { mutableStateListOf<Offset>() }
-    
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(300.dp)
-            .background(Color.LightGray.copy(alpha = 0.2f))
-            .pointerInput(Unit) {
-                detectDragGestures(
-                    onDragStart = { offset ->
-                        currentPathPoints.clear()
-                        currentPathPoints.add(offset)
-                        viewModel.startStroke(offset.x, offset.y, System.currentTimeMillis())
-                    },
-                    onDrag = { change, dragAmount ->
-                        val currentPoint = change.position
-                        currentPathPoints.add(currentPoint)
-                        viewModel.moveStroke(currentPoint.x, currentPoint.y, System.currentTimeMillis())
-                    },
-                    onDragEnd = {
-                        // The last point logic is handled in ViewModel's endStroke
-                        // We need the last point from currentPathPoints if available
-                        if (currentPathPoints.isNotEmpty()) {
-                             val last = currentPathPoints.last()
-                             viewModel.endStroke(last.x, last.y, System.currentTimeMillis())
-                        }
-                        currentPathPoints.clear()
-                    }
-                )
-            }
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            // Draw committed strokes
-            strokes.forEach { stroke ->
-                val path = Path()
-                val points = stroke.points
-                if (points.isNotEmpty()) {
-                    path.moveTo(points[0].x, points[0].y)
-                    for (i in 1 until points.size) {
-                        path.lineTo(points[i].x, points[i].y)
-                    }
-                }
-                drawPath(
-                    path = path,
-                    color = Color.Black,
-                    style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                )
-            }
-            
-            // Draw current stroke
-            if (currentPathPoints.isNotEmpty()) {
-                val path = Path()
-                path.moveTo(currentPathPoints[0].x, currentPathPoints[0].y)
-                for (i in 1 until currentPathPoints.size) {
-                    path.lineTo(currentPathPoints[i].x, currentPathPoints[i].y)
-                }
-                drawPath(
-                    path = path,
-                    color = Color.Blue, // Different color for current stroke? Or same.
-                    style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                )
-            }
-        }
+private fun HandwritingCanvasPreview() {
+    val fakeCommitted = listOf(
+        listOf(
+            Offset(60f, 70f), Offset(90f, 90f), Offset(130f, 80f),
+            Offset(160f, 110f), Offset(190f, 95f)
+        ),
+        listOf(
+            Offset(70f, 160f), Offset(75f, 200f), Offset(80f, 240f)
+        )
+    )
+
+    val fakeCurrent = listOf(
+        Offset(120f, 40f), Offset(150f, 55f), Offset(180f, 60f)
+    )
+
+    MaterialTheme {
+        HandwritingCanvasContent(
+            committedStrokes = fakeCommitted,
+            currentStroke = fakeCurrent,
+            onStart = {},
+            onMove = {},
+            onEnd = {}
+        )
     }
 }

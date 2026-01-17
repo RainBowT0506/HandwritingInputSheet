@@ -1,4 +1,4 @@
-package com.rainbowt.handwritinginputsheet.ui.handwriting
+package com.rainbowt.handwritinginputsheet.domain
 
 import android.util.Log
 import com.google.mlkit.common.model.DownloadConditions

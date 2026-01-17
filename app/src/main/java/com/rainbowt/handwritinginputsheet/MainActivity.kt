@@ -4,7 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -13,11 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,7 +61,7 @@ fun MainScreen() {
                 .padding(16.dp)
                 .fillMaxSize()
         ) {
-            Text("Handwriting Input Demo", style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+            Text("Handwriting Input Demo", style = MaterialTheme.typography.titleLarge)
             
             Spacer(modifier = Modifier.height(32.dp))
             
@@ -74,11 +77,11 @@ fun MainScreen() {
                     // we might use a Box over it or readOnly = true + clickable.
                     // User request: "Click ... input field ... opens BottomSheet".
                     readOnly = true, 
-                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    interactionSource = remember { MutableInteractionSource() }
                         .also { interactionSource ->
-                            androidx.compose.runtime.LaunchedEffect(interactionSource) {
+                            LaunchedEffect(interactionSource) {
                                 interactionSource.interactions.collect { interaction ->
-                                    if (interaction is androidx.compose.foundation.interaction.PressInteraction.Release) {
+                                    if (interaction is PressInteraction.Release) {
                                         currentLanguage = "ja"
                                         activeField = "kanji"
                                         showSheet = true
@@ -99,11 +102,11 @@ fun MainScreen() {
                     label = { Text("Traditional Chinese") },
                     modifier = Modifier.fillMaxWidth(),
                     readOnly = true,
-                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    interactionSource = remember { MutableInteractionSource() }
                         .also { interactionSource ->
-                            androidx.compose.runtime.LaunchedEffect(interactionSource) {
+                            LaunchedEffect(interactionSource) {
                                 interactionSource.interactions.collect { interaction ->
-                                    if (interaction is androidx.compose.foundation.interaction.PressInteraction.Release) {
+                                    if (interaction is PressInteraction.Release) {
                                         currentLanguage = "zh-TW"
                                         activeField = "chinese"
                                         showSheet = true
